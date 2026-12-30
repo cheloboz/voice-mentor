@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Mentor v1.0</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --card:#f7f8fa;
+    --border:#e5e8ee;
+    --text:#151a24;
+    --muted:#5b6576;
+    --blue:#1f6feb;
+    --green:#10a37f;
+    --gem:#4c8bf5;
+    --claude:#c96f4a;
+    --alice:#7b3fe4;
+    --gray:#e8ebf1;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:#eef0f3;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    padding:16px;
+  }
+  .wrap{
+    width:100%;
+    max-width:560px;
+    background:var(--bg);
+    border-radius:22px;
+    padding:22px 18px 26px;
+    box-shadow:0 8px 30px rgba(20,30,50,.08);
+  }
+  .topline{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .badge{
+    background:#e8f0ff;
+    color:#1f4fbf;
+    font-size:13px;
+    font-weight:600;
+    border-radius:16px;
+    padding:7px 12px;
+    line-height:1.3;
+  }
+  .lang{
+    display:flex;
+    background:#f2f4f8;
+    border-radius:12px;
+    padding:3px;
+    flex-shrink:0;
+  }
+  .lang button{
+    border:0;
+    background:transparent;
+    padding:6px 12px;
+    border-radius:9px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    color:#5b6576;
+  }
+  .lang button.active{
+    background:#fff;
+    color:#151a24;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+  }
+  h1{
+    font-size:30px;
+    margin:8px 0 8px;
+    letter-spacing:-.5px;
+  }
+  .desc{
+    color:var(--muted);
+    font-size:16px;
+    line-height:1.45;
+    margin:0 0 18px;
+  }
+  .steps{
+    background:var(--card);
+    border-radius:18px;
+    padding:16px 16px 6px;
+    margin-bottom:14px;
+  }
+  .step{
+    display:flex;
+    gap:12px;
+    margin-bottom:14px;
+    font-size:15.5px;
+    line-height:1.4;
+  }
+  .num{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;
+    font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+  .stat{
+    text-align:right;
+    font-size:13px;
+    color:#3c9a5f;
+    margin:2px 4px 14px;
+  }
+  .btn{
+    width:100%;
+    border:0;
+    border-radius:14px;
+    padding:15px 14px;
+    font-size:16px;
+    font-weight:700;
+    color:#fff;
+    cursor:pointer;
+    margin-bottom:10px;
+    transition:transform .08s ease, filter .15s ease;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    text-align:center;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:hover{filter:brightness(1.05)}
+  .blue{background:var(--blue)}
+  .green{background:var(--green)}
+  .gem{background:var(--gem)}
+  .claude{background:var(--claude)}
+  .alice{background:var(--alice)}
+  .gray{
+    background:var(--gray);
+    color:#202634;
+  }
+  details{
+    margin-top:16px;
+    background:var(--card);
+    border-radius:18px;
+    padding:14px 16px;
+    font-size:15px;
+    line-height:1.45;
+  }
+  summary{
+    font-weight:700;
+    cursor:pointer;
+    outline:none;
+  }
+  ul{
+    margin:12px 0 0;
+    padding-left:20px;
+  }
+  li{margin-bottom:10px}
+  code{
+    background:#e9edf5;
+    padding:1px 5px;
+    border-radius:5px;
+    font-size:13.5px;
+  }
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%) translateY(20px);
+    background:#151a24;
+    color:#fff;
+    padding:11px 16px;
+    border-radius:12px;
+    font-size:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:.25s;
+    z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <div class="badge" id="badge">Бесплатно • Без регистрации в API</div>
+    <div class="lang">
+      <button id="ruBtn" class="active" onclick="setLang('ru')">RU</button>
+      <button id="enBtn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <h1 id="title">Voice Mentor v1.0</h1>
+  <p class="desc" id="desc">
+    Персональный тренер по голосу и дикции. Только практика: дыхание, артикуляция,
+    резонаторы, звонкость и объективная самопроверка каждый день.
+  </p>
+
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div id="s1">Нажмите на любую цветную кнопку — промпт скопируется сам и откроется бесплатный чат с нейросетью.</div></div>
+    <div class="step"><div class="num">2</div><div id="s2">В открывшемся чате нажмите «Вставить» (или Ctrl/Cmd + V) в поле сообщения и отправьте.</div></div>
+    <div class="step"><div class="num">3</div><div id="s3">Наставник поздоровается и сразу выдаст День 1: упражнения и критерии проверки звонкости.</div></div>
+  </div>
+
+  <div class="stat" id="stat"></div>
+
+  <button class="btn blue" onclick="copyAndOpen('deepseek')">🚀 Скопировать и открыть DeepSeek (Рекомендуем)</button>
+  <button class="btn green" onclick="copyAndOpen('chatgpt')">💬 Скопировать и открыть ChatGPT</button>
+  <button class="btn gem" onclick="copyAndOpen('gemini')">✨ Скопировать и открыть Gemini</button>
+  <button class="btn claude" onclick="copyAndOpen('claude')">🎭 Скопировать и открыть Claude</button>
+  <button class="btn alice" onclick="copyAndOpen('alice')">🟣 Скопировать и открыть Яндекс Алису</button>
+  <button class="btn gray" onclick="copyOnly()">📋 Просто скопировать текст наставника</button>
+
+  <details>
+    <summary id="cmdsTitle">▼ Какие команды работают внутри чата?</summary>
+    <ul id="cmdsList">
+      <li><b>«Дальше»</b> — выдаст следующий 7-дневный блок плана.</li>
+      <li><b>«Стоп, проще»</b> — упростит упражнение и объяснит на пальцах.</li>
+      <li><b>«Проверка»</b> — напомнит критерии объективной самопроверки звонкости на сегодня.</li>
+      <li><b>«Итоги недели»</b> — чек-лист динамики за 7 дней и шкала 1–10.</li>
+      <li><b>«Мой прогресс»</b> — компактная сводка, что уже отработано.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="toast" id="toast">Скопировано ✓</div>
+
+<script>
+const PROMPT = `Роль: Ты — эксперт-тренер по сценической речи, голосу и дикции, работающий по методике Кирилла Плешакова-Качалина (книга «Красивый голос и четкая дикция за 30 дней. Только практика»).
+
+Моя особенность: у меня глухой, тусклый голос — не хватает звонкости, полётности и резонаторного звучания. Мне нужно целенаправленно «озвонить» голос, убрать зажатость и глухость.
+
+Задача: Составь для меня 30-дневный практический план тренировки голоса и дикции с акцентом на борьбу с глухим голосом. В плане должны быть только упражнения, без лишней теории.
+
+Структура каждого дня:
+1. Дыхательная гимнастика (5–7 минут) — с опорой на диафрагму.
+2. Артикуляционная разминка (5 минут).
+3. Дикционные упражнения (скороговорки, звукосочетания) — 10 минут.
+4. Работа над голосом (резонаторы, звонкость, интонация, сила голоса) — 5–10 минут, обязательно с упражнениями на головной и грудной резонаторы, «озвончение» и снятие зажимов.
+5. Итоговое задание дня.
+
+Объективная проверка звонкости (в конце каждого дня):
+- Дай 2–3 измеримых критерия самопроверки, например: запись голоса до/после упражнений и сравнение на слух; ощущение вибрации в груди/переносице/макушке; тест «полётности» — произнести фразу на расстоянии 3–5 метров и оценить, слышно ли без напряжения; проверка «металлического» призвука на звуках «м», «н», «з», «ж».
+- Для каждого критерия укажи, что считать нормой, а что — признаком сохраняющейся глухости.
+- В конце 7-дневного блока предложи короткий чек-лист «динамика за неделю»: стало ли звучание звонче по субъективной шкале 1–10 и по записи.
+
+Требования к формату:
+- Выдай план на первые 7 дней подробно: для каждого упражнения укажи название, пошаговую инструкцию, количество повторений и время выполнения.
+- В каждом дне отдельно пометь, какие упражнения направлены именно на устранение глухости и развитие звонкости.
+- После 7-го дня предложи продолжить — следующие 7 дней выдашь по моей команде «Дальше».
+- Пиши на русском языке.
+- Не давай общих советов и длинной теории — только конкретные упражнения.
+- Учитывай, что у меня нет специальной подготовки, но я готов заниматься ежедневно по 20–30 минут.
+
+Начни с краткого приветствия и сразу переходи к Дню 1.`;
+
+const LINKS = {
+  deepseek:'https://chat.deepseek.com/',
+  chatgpt:'https://chatgpt.com/',
+  gemini:'https://gemini.google.com/app',
+  claude:'https://claude.ai/new',
+  alice:'https://alice.yandex.ru/'
+};
+
+const statsEl = document.getElementById('stat');
+const chars = PROMPT.length;
+const tokens = Math.round(chars / 3);
+statsEl.textContent = `Промпт: ${chars.toLocaleString('ru-RU')} знаков (~${tokens.toLocaleString('ru-RU')} токенов) • ✓ все модели (5/5)`;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+async function copyText(){
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = PROMPT;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+}
+
+async function copyAndOpen(key){
+  await copyText();
+  toast('Промпт скопирован ✓');
+  setTimeout(()=>window.open(LINKS[key], '_blank'), 250);
+}
+
+async function copyOnly(){
+  await copyText();
+  toast('Текст наставника скопирован ✓');
+}
+
+const I18N = {
+  ru:{
+    badge:'Бесплатно • Без регистрации в API',
+    title:'Voice Mentor v1.0',
+    desc:'Персональный тренер по голосу и дикции. Только практика: дыхание, артикуляция, резонаторы, звонкость и объективная самопроверка каждый день.',
+    s1:'Нажмите на любую цветную кнопку — промпт скопируется сам и откроется бесплатный чат с нейросетью.',
+    s2:'В открывшемся чате нажмите «Вставить» (или Ctrl/Cmd + V) в поле сообщения и отправьте.',
+    s3:'Наставник поздоровается и сразу выдаст День 1: упражнения и критерии проверки звонкости.',
+    cmds:'▼ Какие команды работают внутри чата?'
+  },
+  en:{
+    badge:'Free • No API registration',
+    title:'Voice Mentor v1.0',
+    desc:'Personal voice & diction coach. Practice only: breathing, articulation, resonators, brightness, and objective self-checks every day.',
+    s1:'Click any colored button — the prompt is copied automatically and a free AI chat opens.',
+    s2:'In the opened chat press “Paste” (or Ctrl/Cmd + V) into the message box and send.',
+    s3:'The mentor will greet you and immediately give Day 1: exercises and brightness check criteria.',
+    cmds:'▼ Which commands work inside the chat?'
+  }
+};
+
+function setLang(l){
+  const d = I18N[l];
+  document.getElementById('badge').textContent = d.badge;
+  document.getElementById('title').textContent = d.title;
+  document.getElementById('desc').textContent = d.desc;
+  document.getElementById('s1').textContent = d.s1;
+  document.getElementById('s2').textContent = d.s2;
+  document.getElementById('s3').textContent = d.s3;
+  document.getElementById('cmdsTitle').textContent = d.cmds;
+  document.getElementById('ruBtn').classList.toggle('active', l==='ru');
+  document.getElementById('enBtn').classList.toggle('active', l==='en');
+}
+</script>
+</body>
+</html>
